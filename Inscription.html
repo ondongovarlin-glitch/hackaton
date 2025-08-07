@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulaire Professionnel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(to right, #f0f4f8, #ffffff);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #2c3e50;
+    }
+
+    .form-container {
+      background-color: #fff;
+      padding: 50px 40px;
+      max-width: 850px;
+      margin: 60px auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    h2, h3 {
+      text-align: center;
+      margin-bottom: 35px;
+      color: #1a237e;
+      font-weight: 700;
+    }
+
+    label {
+      font-weight: 600;
+      color: #1a237e;
+      margin-bottom: 6px;
+    }
+
+    input.form-control,
+    select.form-select {
+      border-radius: 8px;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+    }
+
+    input.form-control:focus,
+    select.form-select:focus {
+      border-color: #3a7afe;
+      box-shadow: 0 0 0 0.2rem rgba(58, 122, 254, 0.25);
+    }
+
+    button.btn-primary {
+      background-color: #3a7afe;
+      border-color: #3a7afe;
+      padding: 10px 30px;
+      font-weight: bold;
+      border-radius: 8px;
+    }
+
+    button.btn-primary:hover {
+      background-color: #005be3;
+      border-color: #005be3;
+    }
+
+    .form-check-label {
+      color: #555;
+      font-size: 15px;
+    }
+
+    .site-footer {
+      background-color: #0c1c3c;
+      color: white;
+      padding: 40px 0 20px;
+      font-size: 15px;
+      margin-top: 60px;
+    }
+
+    .site-footer h5 {
+      font-size: 18px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .site-footer a {
+      color: #eaf3ff;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .site-footer hr {
+      border-top: 1px solid #445;
+      margin-top: 30px;
+      margin-bottom: 20px;
+    }
+
+    .site-footer .text-center p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .login-section {
+      margin-top: 60px;
+      padding-top: 50px;
+      border-top: 1px solid #ccc;
+    }
+
+    .btn-outline-secondary {
+      padding: 10px 30px;
+      font-weight: bold;
+      border-radius: 8px;
+    }
+  </style>
+
+ <script>
+  window.addEventListener("load", () => {
+    const form = document.getElementById("formInscription");
+
+    if (!form) return;
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.classList.add("was-validated");
+        return;
+      }
+
+      const nom = document.getElementById("nom").value;
+      const prenom = document.getElementById("prenom").value;
+      const email = document.getElementById("mail").value;
+      const mot_de_passe = document.getElementById("mdp").value;
+
+      const formData = new FormData();
+      formData.append("nom", nom);
+      formData.append("prenom", prenom);
+      formData.append("email", email);
+      formData.append("mot_de_passe", mot_de_passe);
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/inscription", {
+          method: "POST",
+          body: formData,
+        });
+
+        const result = await response.json();
+        alert(result.message || "Inscription réussie !");
+      } catch (error) {
+        console.error("Erreur réseau :", error);
+      }
+
+      form.classList.add("was-validated");
+    });
+  });
+</script>
+
+
+
+<script>
+  async function handleLogin(event) {
+    // Empêche la soumission classique du formulaire (si utilisé dans un form)
+    if(event) event.preventDefault();
+
+    const email = encodeURIComponent(document.getElementById("emailLogin").value);
+    const mot_de_passe = encodeURIComponent(document.getElementById("passwordLogin").value);
+
+    try {
+      const url = `http://127.0.0.1:8000/connexion?email=${email}&mot_de_passe=${mot_de_passe}`;
+
+      const response = await fetch(url, { method: "GET" });
+
+      if (!response.ok) {
+        alert("Erreur réseau : " + response.status);
+        return;
+      }
+
+      const result = await response.json();
+
+      if (result.message === "Connexion réussie") {
+        alert("Connexion réussie ! Vous allez être redirigé.");
+        window.location.href = "MonDocument.html";
+      } else {
+        alert("Échec de la connexion : " + (result.message || ""));
+      }
+    } catch (error) {
+      console.error("Erreur de connexion :", error);
+
+    }
+  }
+</script>
+
+
+
+
+
+
+
+</head>
+
+<body>
+  <div class="form-container">
+    <h2>Formulaire d'inscription</h2>
+    <form  id="formInscription" class="row g-3 needs-validation" novalidate>
+      <div class="col-md-4 col-sm-12">
+        <label for="nom" class="form-label">Nom</label>
+        <input type="text" class="form-control" id="nom" value="Mark" required>
+        <div class="valid-feedback">Correct</div>
+      </div>
+
+      <div class="col-md-4 col-sm-12">
+        <label for="prenom" class="form-label">Prénom</label>
+        <input type="text" class="form-control" id="prenom" value="Otto" required>
+        <div class="valid-feedback">Correct</div>
+      </div>
+
+      <div class="col-md-4 col-sm-12">
+        <label for="mail" class="form-label">adresse mail</label>
+        <div class="input-group has-validation">
+          <input type="email" class="form-control" id="mail" required>
+          <div class="invalid-feedback">Choisissez un nom d'utilisateur.</div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-sm-12">
+        <label for="mdp" class="form-label">mot de passe</label>
+        <input type="password" class="form-control" id="mdp" required>
+      </div>
+
+
+      <div class="col-12">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="invalidCheck" required>
+          <label class="form-check-label" for="invalidCheck">
+            J'accepte les conditions d'utilisation
+          </label>
+          <div class="invalid-feedback">Vous devez accepter avant de valider.</div>
+        </div>
+      </div>
+
+      <div class="col-12 text-center mt-4">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary me-2">← Retour</a>
+        <button class="btn btn-primary" type="submit">Soumettre</button>
+      </div>
+    </form>
+
+    <!-- Partie Se connecter -->
+    <div class="login-section">
+      <h3>Se connecter</h3>
+      <form id="formConnexion" class="row g-3 needs-validation" novalidate>
+        <div class="col-md-6 col-sm-12">
+          <label for="emailLogin" class="form-label">Adresse e-mail</label>
+          <input type="email" class="form-control" id="emailLogin" placeholder="exemple@mail.com" required>
+          <div class="invalid-feedback">Entrez une adresse e-mail valide.</div>
+        </div>
+
+        <div class="col-md-6 col-sm-12">
+          <label for="passwordLogin" class="form-label">Mot de passe</label>
+          <input type="password" class="form-control" id="passwordLogin" placeholder="Mot de passe" required>
+          <div class="invalid-feedback">Mot de passe requis.</div>
+        </div>
+
+        <div class="col-12 text-center mt-4">
+          <a href="javascript:history.back()" class="btn btn-outline-secondary me-2">← Retour</a>
+          <button class="btn btn-primary" type="submit"  onclick="handleLogin(event)">Se connecter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>À propos</h5>
+          <p>CV Hackathon vous aide à créer des CV professionnels, lettres de motivation et lettres de démission en quelques clics.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Navigation</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Accueil</a></li>
+            <li><a href="#">CV</a></li>
+            <li><a href="#">Lettres de motivation</a></li>
+            <li><a href="#">Lettres de démission</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Contact</h5>
+          <p>Email : support@hackathon.com</p>
+          <p>Téléphone : +242 06 907 70 82</p>
+          <p>Adresse : 10 Rue de la Réussite, Brazzaville, Congo</p>
+        </div>
+      </div>
+      <hr>
+      <div class="text-center">
+        <p>&copy; 2025 HACKATHON. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
